@@ -1,6 +1,6 @@
 # ac-cloudbuster-69pro
 
-Eigene Firmware ohne Cloud für den AC Infinity Controller 69 Pro (ESP32-S3), mit Cloudbuster in C, lokalem MQTT und Einrichtung per QR-Code. Privates Interoperabilitätsprojekt, nicht mit AC Infinity verbunden.
+Eigene Firmware ohne Cloud für den AC Infinity Controller 69 Pro (ESP32-S3), mit Cloudbuster in C, lokalem MQTT und Einrichtung per QR-Code. Inoffizielles Interoperabilitätsprojekt für das eigene Gerät, nicht mit AC Infinity verbunden. Benutzung auf eigene Gefahr.
 
 **Stand: baut, Tests am PC bestehen, noch nie auf dem Gerät gelaufen.**
 

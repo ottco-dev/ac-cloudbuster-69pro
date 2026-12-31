@@ -13,3 +13,10 @@ firmware/sdkconfig.old
 *.log
 __pycache__/
 .DS_Store
+
+# Testprogramme
+firmware/test/*/test_*
+!firmware/test/*/test_*.c
+!firmware/test/*/test_*.py
+*.dSYM/
+/LIES-MICH.md
