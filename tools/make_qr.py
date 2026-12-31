@@ -24,6 +24,9 @@ MASKS = [lambda r, c: (r + c) % 2, lambda r, c: r % 2, lambda r, c: c % 3, lambd
          lambda r, c: (r * c % 2 + r * c % 3) % 2, lambda r, c: ((r + c) % 2 + r * c % 3) % 2]
 
 
+AP_SSID = "cloudbuster-69pro"
+
+
 def gf_mul(a, b):
     r = 0
     while b:
@@ -200,11 +203,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--neu", action="store_true", help="neue Zugangsdaten erzeugen")
     args = ap.parse_args()
-    values = dict(re.findall(r'#define (WEB_\w+) "([^"]*)"', HEADER.read_text())) if HEADER.exists() and not args.neu else {}
+    old = dict(re.findall(r'#define (WEB_\w+) "([^"]*)"', HEADER.read_text())) if HEADER.exists() else {}
+    values = dict(old) if not args.neu else {}
     if set(values) != {"WEB_AP_SSID", "WEB_AP_PASS", "WEB_PIN"}:
-        values = {"WEB_AP_SSID": "Cloudbuster-" + "".join(secrets.choice(ALPHABET) for _ in range(4)),
-                  "WEB_AP_PASS": "".join(secrets.choice(ALPHABET) for _ in range(14)),
+        values = {"WEB_AP_PASS": "".join(secrets.choice(ALPHABET) for _ in range(14)),
                   "WEB_PIN": f"{secrets.randbelow(10 ** 8):08d}"}
+    values["WEB_AP_SSID"] = AP_SSID
+    if values != old:
         private_write(HEADER, ("/* Von tools/make_qr.py erzeugt. Nicht einchecken, nicht weitergeben. */\n#pragma once\n"
                                + "".join(f'#define {k} "{v}"\n' for k, v in values.items())).encode())
     ssid, password, pin = values["WEB_AP_SSID"], values["WEB_AP_PASS"], values["WEB_PIN"]

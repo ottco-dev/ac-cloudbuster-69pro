@@ -17,3 +17,5 @@ Die Originalfirmware und daraus erzeugter Code sind nicht im Repo.
 
 ## WLAN einrichten
 Ohne gespeichertes WLAN startet der Controller ein eigenes WLAN (sonst MODE + SETTING 5 s halten). QR-Code vom Aufkleber scannen, verbinden, WLAN auf der Seite eintragen.
+
+Einrichtungs-WLAN: `cloudbuster-69pro` (Passwort und PIN stehen auf dem Aufkleber).
