@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controller 69 Pro</title>
+<style>
+:root{--bg:#f3f5f3;--card:#fff;--ink:#14241c;--soft:#5d6b63;--line:#d5ddd7;--acc:#1f7a4d}
+@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1a201c;--ink:#e8efe9;--soft:#9aa89f;--line:#2e3932;--acc:#4fbf85}}
+*{box-sizing:border-box}
+body{padding:12px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-width:560px;margin:auto}
+h1{font-size:20px;margin:6px 0 12px}
+details,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+summary small{font-weight:400;color:var(--soft)}
+label{display:block;margin-top:10px;font-size:14px;color:var(--soft)}
+input,select{display:block;width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+input[type=range]{padding:0;border:0;accent-color:var(--acc)}
+button{margin-top:12px;width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--acc);color:var(--card)}
+button.sec{background:none;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:flex-end}.row>*{flex:1;min-width:0}
+.big{display:flex;justify-content:space-between;text-align:center}.big b{display:block;font-size:26px;color:var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin:8px 0 0}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;padding:12px;border-radius:8px;background:var(--ink);color:var(--bg);display:none}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>Controller 69 Pro</h1>
+
+<form id="login" class="card">
+<label>PIN (steht auf dem Aufkleber)<input name="pin" type="password" autocomplete="current-password" required></label>
+<button>Anmelden</button>
+</form>
+
+<main id="app" hidden>
+<div class="card big" id="climate"></div>
+
+<details id="d-wifi"><summary>WLAN <small id="s-wifi"></small></summary>
+<form data-api="wifi">
+<label>Netzwerkname (2,4 GHz)<input name="ssid" maxlength="32" required></label>
+<label>Passwort<input name="pass" type="password" maxlength="64" autocomplete="off"></label>
+<label><input type="checkbox" name="open">Offenes Netz ohne Passwort</label>
+<button>Speichern und verbinden</button>
+</form></details>
+
+<details id="d-mqtt"><summary>MQTT (nur lokal) <small id="s-mqtt"></small></summary>
+<form data-api="mqtt">
+<label><input type="checkbox" name="enabled">MQTT einschalten</label>
+<div class="row"><label>Broker-IP<input name="ip" inputmode="decimal" placeholder="192.168.1.10"></label>
+<label>Port<input name="port" type="number" min="1" max="65535" value="1883" required></label></div>
+<label>Benutzer<input name="user" maxlength="31" autocomplete="off"></label>
+<label>Passwort<input name="pass" type="password" maxlength="63" autocomplete="new-password"></label>
+<label><input type="checkbox" name="clearpass">Gespeichertes Passwort löschen</label>
+<label><input type="checkbox" name="ha">Home-Assistant-Erkennung (Discovery)</label>
+<p class="hint" id="devid"></p>
+<button>Speichern</button>
+</form></details>
+
+<details id="d-ports" open><summary>Ports <small>1–4 Kabel, 5–8 Funk</small></summary><div id="ports"></div></details>
+
+<details id="d-mode"><summary>Betriebsarten <small></small></summary>
+<form data-api="mode" id="f-mode">
+<label>Port<select name="port" id="mport"></select></label>
+<label>Modus<select name="mode" id="mmode"></select></label>
+<div class="row"><label>Stufe an<input name="on" type="number" min="0" max="10" required></label><label>Stufe aus<input name="off" type="number" min="0" max="10" required></label></div>
+<div data-m="2"><div class="row"><label>Temp. oben °C<input name="thi" type="number" step="0.1" data-f="10"></label><label>Temp. unten °C<input name="tlo" type="number" step="0.1" data-f="10"></label></div>
+<div class="row"><label>Feuchte oben %<input name="hhi" type="number" step="0.1" data-f="10"></label><label>Feuchte unten %<input name="hlo" type="number" step="0.1" data-f="10"></label></div></div>
+<div data-m="7" class="row"><label>VPD oben kPa<input name="vhi" type="number" step="0.01" data-f="100"></label><label>VPD unten kPa<input name="vlo" type="number" step="0.01" data-f="100"></label></div>
+<div data-m="3,4"><label>Timer in Minuten<input name="timer" type="number" min="1" max="1440"></label></div>
+<div data-m="5" class="row"><label>Minuten an<input name="con" type="number" min="1" max="1440"></label><label>Minuten aus<input name="coff" type="number" min="1" max="1440"></label></div>
+<div data-m="6" class="row"><label>Ein um<input name="son" type="time"></label><label>Aus um<input name="soff" type="time"></label></div>
+<button>Modus speichern</button>
+</form></details>
+
+<details id="d-rules"><summary>Automationen <small id="s-rules"></small></summary>
+<form data-api="rule" id="f-rule">
+<label>Regel<select name="slot" id="rslot"></select></label>
+<label><input type="checkbox" name="enabled" checked>Aktiv</label>
+<div class="row"><label>Wenn<select name="source"><option value="0">Temperatur °C</option><option value="1">Feuchte %</option><option value="2">VPD kPa</option></select></label>
+<label>ist<select name="above"><option value="1">über</option><option value="0">unter</option></select></label>
+<label>Wert<input name="value" type="number" step="0.01" required></label></div>
+<div class="row"><label>dann Port<select name="port" id="rport"></select></label><label>auf Stufe<input name="level" type="number" min="0" max="10" value="5" required></label></div>
+<div class="row"><label>von<input name="from" type="time" value="00:00" required></label><label>bis<input name="to" type="time" value="00:00" required></label></div>
+<p class="hint">Gleiche Zeiten bedeuten: immer.</p>
+<button>Regel speichern</button><button type="button" class="sec" id="rdel">Regel löschen</button>
+</form></details>
+
+<details id="d-radio"><summary>Funkgeräte <small>Ports 5–8</small></summary>
+<form data-api="pair"><label>Platz<select name="port" id="cport"><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<p class="hint">Gerät einschalten und in den Koppelmodus setzen. Die Hersteller-App vorher schließen.</p>
+<button>Suchen und koppeln</button><button type="button" class="sec" id="forget">Gerät vergessen</button></form></details>
+
+<details id="d-keys"><summary>Spider-Farmer-Schlüssel <small id="s-keys"></small></summary>
+<form data-api="sfkey">
+<label>Produktnummer<input name="product" inputmode="numeric" placeholder="1003" required></label>
+<label>Schlüssel (16 Zeichen)<input name="key" type="password" minlength="16" maxlength="16" autocomplete="off" required></label>
+<label>IV (16 Zeichen)<input name="iv" type="password" minlength="16" maxlength="16" autocomplete="off" required></label>
+<p class="hint">Wird nur gespeichert, nie wieder angezeigt.</p>
+<button>Schlüssel speichern</button>
+</form></details>
+
+<details id="d-clock"><summary>Uhr <small id="s-clock"></small></summary>
+<form data-api="clock"><p class="hint">Übernimmt Datum und Uhrzeit dieses Handys.</p><button>Uhr stellen</button></form></details>
+
+<details id="d-pin"><summary>PIN ändern <small></small></summary>
+<form data-api="pin">
+<label>Alter PIN<input name="old" type="password" required></label>
+<label>Neuer PIN (mindestens 8 Zeichen)<input name="new" type="password" minlength="8" maxlength="32" autocomplete="new-password" required></label>
+<p class="hint">Vergessen? Im Einrichtungs-WLAN gilt immer der PIN vom Aufkleber.</p>
+<button>PIN ändern</button>
+</form></details>
+<button class="sec" id="logout">Abmelden</button>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)},csrf='login',state,timer;
+var MODES=['Aus','Ein','Automatik (Temp./Feuchte)','Timer bis Ein','Timer bis Aus','Intervall','Zeitplan','VPD'];
+var MK=['mode','on','off','thi','tlo','hhi','hlo','vhi','vlo','timer','con','coff','son','soff'];
+function say(t){var m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(timer);timer=setTimeout(function(){m.style.display='none'},4000)}
+function el(tag,text){var e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
+function hm(n){return ('0'+(n/60|0)).slice(-2)+':'+('0'+n%60).slice(-2)}
+function min(s){var p=s.split(':');return p[0]*60+ +p[1]}
+function show(on){$('#app').hidden=!on;$('#login').hidden=on}
+function api(path,data){
+  if(window.DEMO)return Promise.resolve(window.DEMO);
+  var o={credentials:'same-origin'};
+  if(data){o.method='POST';o.headers={'X-CSRF':csrf,'Content-Type':'application/x-www-form-urlencoded'};o.body=new URLSearchParams(data).toString()}
+  return fetch('/api/'+path,o).then(function(r){return r.json().then(function(j){
+    if(r.status==401){show(false)}
+    if(!r.ok)throw new Error(j.error||r.status);return j})})
+}
+function load(){return api('state').then(function(s){state=s;csrf=s.csrf;show(true);render()})}
+
+function options(sel,list){var v=sel.value;sel.textContent='';list.forEach(function(x){var o=el('option',x[1]);o.value=x[0];sel.appendChild(o)});if(v!=='')sel.value=v}
+function off(id,why){var d=$(id);d.querySelector('form').hidden=true;if(!d.querySelector('.na')){var p=el('p',why);p.className='hint na';d.appendChild(p)}}
+
+function render(){
+  var s=state,c=$('#climate');c.textContent='';
+  var cl=s.climate,vpd=cl?(0.6108*Math.exp(17.27*cl.t/(cl.t+237.3))*(1-cl.rh/100)).toFixed(2):null;
+  [['Temperatur',cl?cl.t+' °C':'–'],['Feuchte',cl?cl.rh+' %':'–'],['VPD (Luft)',cl?vpd+' kPa':'–']].forEach(function(x){
+    var d=el('div',x[0]);d.appendChild(el('b',x[1]));c.appendChild(d)});
+  $('#s-wifi').textContent=s.wifi.up?s.wifi.ssid:(s.wifi.ssid?'nicht verbunden':'nicht eingerichtet');
+  var w=$('[data-api=wifi]').elements;if(!w.ssid.value)w.ssid.value=s.wifi.ssid;
+  var q=s.mqtt,f=$('[data-api=mqtt]').elements;
+  $('#s-mqtt').textContent=!q.enabled?'aus':q.up?'verbunden':'getrennt';
+  f.enabled.checked=q.enabled;f.ha.checked=q.ha;f.ip.value=q.ip=='0.0.0.0'?'':q.ip;f.port.value=q.port||1883;f.user.value=q.user;
+  f.pass.placeholder=q.haspass?'gespeichert, leer = behalten':'';
+  $('#devid').textContent=q.id?'Geräte-ID in den MQTT-Themen: '+q.id:'';
+  var box=$('#ports');box.textContent='';
+  s.ports.forEach(function(p,i){
+    var l=el('label'),head=el('span'),r=el('input');
+    var txt=function(v){head.textContent='Port '+(i+1)+(p.kind?' · '+p.kind:'')+' · '+(p.present?'Stufe '+v:'kein Gerät')};
+    txt(p.level);r.type='range';r.min=0;r.max=10;r.value=p.level;r.disabled=!p.present;
+    r.oninput=function(){txt(r.value)};
+    r.onchange=function(){api('level',{port:i+1,level:r.value}).then(function(){p.level=+r.value}).catch(function(e){say(e.message);load()})};
+    l.appendChild(head);l.appendChild(r);box.appendChild(l)});
+  var nums=s.ports.map(function(p,i){return [i+1,'Port '+(i+1)]});
+  options($('#mport'),nums);options($('#rport'),nums);
+  options($('#mmode'),MODES.map(function(m,i){return [i,m]}));
+  if(!s.ports.some(function(p){return p.mode}))off('#d-mode','Diese Firmware meldet noch keine Betriebsarten.');else fillMode();
+  if(!s.rules)off('#d-rules','Diese Firmware meldet noch keine Automationen.');
+  else{options($('#rslot'),s.rules.map(function(r,i){return [i,(i+1)+': '+(r?'Port '+r.port+' · Stufe '+r.level:'frei')]}));fillRule();
+    $('#s-rules').textContent=s.rules.filter(Boolean).length+' von '+s.rules.length}
+  if(s.sfkeys<0)off('#d-keys','Diese Firmware kann noch keine Schlüssel speichern.');else $('#s-keys').textContent=s.sfkeys+' gespeichert';
+  $('#s-clock').textContent=s.clock||'nicht gestellt';
+}
+function fillMode(){
+  var p=state.ports[$('#mport').value-1],f=$('#f-mode');
+  var m=p.mode||[0,10,0,280,200,700,400,160,80,60,15,45,360,0];
+  MK.forEach(function(k,i){var e=f.elements[k];e.value=i>11?hm(m[i]):e.dataset.f?m[i]/e.dataset.f:m[i]});
+  showMode();
+}
+function showMode(){var v=$('#mmode').value;document.querySelectorAll('[data-m]').forEach(function(d){d.hidden=d.dataset.m.split(',').indexOf(v)<0})}
+function fillRule(){
+  var r=state.rules[$('#rslot').value],f=$('#f-rule').elements;$('#rdel').hidden=!r;
+  f.enabled.checked=r?!!r.enabled:true;
+  if(!r)return;
+  ['port','source','above','level'].forEach(function(k){f[k].value=r[k]});
+  f.value.value=r.value/(r.source==2?100:10);f.from.value=hm(r.from);f.to.value=hm(r.to);
+}
+function data(f){
+  var d={},kind=f.dataset.api;
+  Array.prototype.forEach.call(f.elements,function(e){
+    if(!e.name)return;
+    if(e.type=='checkbox'){if(e.checked)d[e.name]=1}else d[e.name]=e.value});
+  if(kind=='mode')MK.forEach(function(k,i){var e=f.elements[k];d[k]=i>11?min(e.value):e.dataset.f?Math.round(e.value*e.dataset.f):e.value});
+  if(kind=='rule'){d.enabled=d.enabled?1:0;d.value=Math.round(d.value*(d.source==2?100:10));d.from=min(d.from);d.to=min(d.to)}
+  if(kind=='clock'){var t=new Date();d={y:t.getFullYear(),mo:t.getMonth()+1,d:t.getDate(),h:t.getHours(),mi:t.getMinutes(),s:t.getSeconds()}}
+  return d;
+}
+function send(path,d,f){
+  api(path,d).then(function(){
+    if(f)f.querySelectorAll('[type=password]').forEach(function(e){e.value=''});
+    say(path=='pair'?'Suche gestartet':'Gespeichert');return load()}).catch(function(e){say(e.message)})
+}
+document.querySelectorAll('form[data-api]').forEach(function(f){f.onsubmit=function(e){e.preventDefault();send(f.dataset.api,data(f),f)}});
+$('#login').onsubmit=function(e){e.preventDefault();var p=e.target.elements.pin;csrf='login';
+  api('login',{pin:p.value}).then(function(j){csrf=j.csrf;p.value='';return load()}).catch(function(x){say(x.message)})};
+$('#mport').onchange=fillMode;$('#mmode').onchange=showMode;$('#rslot').onchange=fillRule;
+$('#rdel').onclick=function(){if(confirm('Regel löschen?'))send('rule',{slot:$('#rslot').value,del:1})};
+$('#forget').onclick=function(){if(confirm('Gerät vergessen?'))send('forget',{port:$('#cport').value})};
+$('#logout').onclick=function(){api('logout',{}).then(function(){show(false)}).catch(function(e){say(e.message)})};
+load().catch(function(){show(false)});
+</script>
+</body></html>

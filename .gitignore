@@ -1,0 +1,15 @@
+# Material des Herstellers (Firmware, Zerlegtes, Zurueckuebersetztes)
+*.bin
+*.elf
+/teile/
+/code/
+/texte_app.txt
+# Geheimnisse und Build
+secrets/
+/tools/out/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+*.log
+__pycache__/
+.DS_Store
